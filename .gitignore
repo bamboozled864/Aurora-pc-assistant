@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+memory.json
+learned.json
+contacts.json
+auth.json
+seal.json
+security.log
+sessions.db
+workspace/
