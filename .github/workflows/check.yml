@@ -1,0 +1,28 @@
+name: Check code
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the Python files for syntax mistakes
+        run: python -m py_compile step*.py
+      - name: Look for real coding mistakes
+        run: pip install ruff && ruff check --select E9,F .
+      - name: Scan for security problems
+        run: pip install bandit && bandit -q -r step*.py -s B310
+      - name: Make sure no private files were uploaded
+        run: |
+          for f in memory.json auth.json security.log contacts.json learned.json seal.json sessions.db; do
+            if [ -e "$f" ]; then echo "Private file uploaded: $f"; exit 1; fi
+          done
